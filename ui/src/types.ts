@@ -18,6 +18,7 @@ export type Venta = {
   actividad?: string | null;
   tipoPago: 'contado' | 'transferencia' | 'cuotas';
   pagoVerificado: boolean;
+  presencial: boolean;
   cuotas?: Cuota[];
   bono?: Bono;
   club?: Club;

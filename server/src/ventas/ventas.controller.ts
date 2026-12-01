@@ -1,6 +1,7 @@
 import { Controller, Get, Post, Patch, Param, Body, Query, UseGuards, Req } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import { FirebaseGuard } from '../auth/guards/firebase.guard';
+import { RolesGuard } from '../auth/guards/roles.guard';
 import { VentasService } from './ventas.service';
 import { CreateVentaDto } from './dto/create-venta.dto';
 import { CambiarTipoPagoDto } from './dto/cambiar-tipo-pago.dto';
@@ -10,7 +11,7 @@ import { Roles } from '../auth/decorators/roles.decorator';
 
 @ApiTags('ventas')
 @Controller('ventas')
-@UseGuards(FirebaseGuard)
+@UseGuards(FirebaseGuard, RolesGuard)
 @ApiBearerAuth()
 export class VentasController {
   constructor(private readonly ventasService: VentasService) { }
@@ -47,6 +48,13 @@ export class VentasController {
   @ApiOperation({ summary: 'Verificar pago de una venta' })
   verificarPago(@Param('id') id: string) {
     return this.ventasService.verificarPago(+id);
+  }
+
+  @Patch(':id/presencial')
+  @Roles('admin', 'superadmin')
+  @ApiOperation({ summary: 'Marcar entrega del cartón para el bingo presencial' })
+  cambiarPresencial(@Param('id') id: string) {
+    return this.ventasService.cambiarPresencial(+id);
   }
 
   @Get('disponibles/:bonoId/:clubId')

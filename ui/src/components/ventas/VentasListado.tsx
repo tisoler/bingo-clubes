@@ -56,6 +56,7 @@ interface VentasListadoProps {
   clubes?: Club[];
   showVendedorCol?: boolean;
   showActividadCol?: boolean;
+  showPresencialCol?: boolean;
   canToggle?: boolean;
   canEditTipoPago?: boolean;
   canEditComprador?: boolean;
@@ -73,6 +74,7 @@ export default function VentasListado({
   clubes = [],
   showVendedorCol = false,
   showActividadCol = false,
+  showPresencialCol = false,
   canToggle = true,
   canEditTipoPago = false,
   canEditComprador = false,
@@ -96,7 +98,7 @@ export default function VentasListado({
   const [editNombre, setEditNombre] = useState('');
   const [editApellido, setEditApellido] = useState('');
 
-  const totalCols = 8 + (showSuperadminClubCol ? 1 : 0) + (showActividadCol ? 1 : 0);
+  const totalCols = 8 + (showSuperadminClubCol ? 1 : 0) + (showActividadCol ? 1 : 0) + (showPresencialCol ? 1 : 0);
 
   const loadBonos = async () => {
     try {
@@ -126,6 +128,18 @@ export default function VentasListado({
       );
     } catch (err) {
       console.error('Error al actualizar verificación:', err);
+    } finally {
+      setUpdatingRows(prev => ({ ...prev, [venta.id]: false }));
+    }
+  };
+
+  const handleTogglePresencial = async (venta: Venta) => {
+    setUpdatingRows(prev => ({ ...prev, [venta.id]: true }));
+    try {
+      const res = await api.patch(`/ventas/${venta.id}/presencial`);
+      setVentas(prev => prev.map(v => v.id === venta.id ? res.data : v));
+    } catch (err) {
+      console.error('Error al actualizar entrega presencial:', err);
     } finally {
       setUpdatingRows(prev => ({ ...prev, [venta.id]: false }));
     }
@@ -305,6 +319,7 @@ export default function VentasListado({
     headers.push('Tipo Pago');
     if (showActividadCol) headers.push('Actividad');
     headers.push('Cuotas Pagadas', 'Total Cuotas', 'Monto Cuota', 'Monto Total', 'Verificado');
+    if (showPresencialCol) headers.push('Presencial');
     if (showSuperadminClubCol) headers.push('Club');
     rows.push(headers);
 
@@ -330,6 +345,7 @@ export default function VentasListado({
         `$${montoTotal.toLocaleString('es-AR')}`,
         getVerificado(v) ? 'Sí' : 'No',
       );
+      if (showPresencialCol) row.push(v.presencial ? 'Sí' : 'No');
       if (showSuperadminClubCol) row.push(getClubNombre(v.clubId));
       rows.push(row.map(esc));
     });
@@ -654,28 +670,31 @@ export default function VentasListado({
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-surface-container-high border-b border-outline-variant">
-                <th className="p-[0.75rem_1rem] font-table-header text-table-header text-on-surface-variant uppercase tracking-wider">Temporal</th>
-                <th className="p-[0.75rem_1rem] font-table-header text-table-header text-on-surface-variant uppercase tracking-wider">Boleta</th>
-                <th className="p-[0.75rem_1rem] font-table-header text-table-header text-on-surface-variant uppercase tracking-wider">Comprador/a</th>
+                <th className="p-[0.75rem_0.75rem] font-table-header text-table-header text-on-surface-variant uppercase tracking-wider">Temporal</th>
+                <th className="p-[0.75rem_0.75rem] font-table-header text-table-header text-on-surface-variant uppercase tracking-wider">Boleta</th>
+                <th className="p-[0.75rem_0.75rem] font-table-header text-table-header text-on-surface-variant uppercase tracking-wider">Comprador/a</th>
                 {showVendedorCol && (
-                  <th className="p-[0.75rem_1rem] font-table-header text-table-header text-on-surface-variant uppercase tracking-wider">Vendedor/a</th>
+                  <th className="p-[0.75rem_0.75rem] font-table-header text-table-header text-on-surface-variant uppercase tracking-wider">Vendedor/a</th>
                 )}
-                <th className="p-[0.75rem_1rem] font-table-header text-table-header text-on-surface-variant uppercase tracking-wider">Tipo Pago</th>
+                <th className="p-[0.75rem_0.75rem] font-table-header text-table-header text-on-surface-variant uppercase tracking-wider">Tipo Pago</th>
                 {showActividadCol && (
-                  <th className="p-[0.75rem_1rem] font-table-header text-table-header text-on-surface-variant uppercase tracking-wider">Actividad</th>
+                  <th className="p-[0.75rem_0.75rem] font-table-header text-table-header text-on-surface-variant uppercase tracking-wider">Actividad</th>
                 )}
-                <th className="p-[0.75rem_1rem] font-table-header text-table-header text-on-surface-variant uppercase tracking-wider text-center">Cuotas</th>
-                <th className="p-[0.75rem_1rem] font-table-header text-table-header text-on-surface-variant uppercase tracking-wider text-center">Verificado</th>
+                <th className="p-[0.75rem_0.75rem] font-table-header text-table-header text-on-surface-variant uppercase tracking-wider text-center">Cuotas</th>
+                <th className="p-[0.75rem_0.75rem] font-table-header text-table-header text-on-surface-variant uppercase tracking-wider text-center">Verificado</th>
                 {showSuperadminClubCol && (
-                  <th className="p-[0.75rem_1rem] font-table-header text-table-header text-on-surface-variant uppercase tracking-wider">Club</th>
+                  <th className="p-[0.75rem_0.75rem] font-table-header text-table-header text-on-surface-variant uppercase tracking-wider">Club</th>
                 )}
-                <th className="p-[0.75rem_1rem] w-10" />
+                {showPresencialCol && (
+                  <th className="p-[0.75rem_0.75rem] font-table-header text-table-header text-on-surface-variant uppercase tracking-wider text-center">Presencial</th>
+                )}
+                <th className="p-[0.75rem_0.75rem] w-10" />
               </tr>
             </thead>
             <tbody className="divide-y divide-outline-variant">
               {paginatedVentas.length === 0 && (
                 <tr>
-                  <td colSpan={totalCols} className="p-[0.75rem_1rem] py-12 text-center text-body-sm text-on-surface-variant">
+                  <td colSpan={totalCols} className="p-[0.75rem_0.75rem] py-12 text-center text-body-sm text-on-surface-variant">
                     No se encontraron ventas.
                   </td>
                 </tr>
@@ -693,13 +712,13 @@ export default function VentasListado({
                       onClick={() => setExpandedVenta(isExpanded ? null : venta.id)}
                       className={`relative cursor-pointer transition-all hover:bg-surface-variant/40 ${!cuotaVerificada ? 'bg-error-container/5' : ''} ${isUpdating ? 'opacity-60 pointer-events-none tr-loading' : ''}`}
                     >
-                      <td className="p-[0.75rem_1rem] font-label-data text-label-data text-on-surface-variant whitespace-nowrap">
+                      <td className="p-[0.75rem_0.75rem] font-label-data text-label-data text-on-surface-variant whitespace-nowrap">
                         {formatDate(venta.createdAt)}
                       </td>
-                      <td className="p-[0.75rem_1rem] font-label-data text-label-data text-primary font-bold">
+                      <td className="p-[0.75rem_0.75rem] font-label-data text-label-data text-primary font-bold">
                         #{formatPair(venta.numero)}
                       </td>
-                      <td className="p-[0.75rem_1rem]">
+                      <td className="p-[0.75rem_0.75rem]">
                         {canEditComprador && editingCompradorId === venta.id ? (
                           <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
                             <input
@@ -743,11 +762,11 @@ export default function VentasListado({
                         )}
                       </td>
                       {showVendedorCol && (
-                        <td className="p-[0.75rem_1rem] text-body-sm text-on-surface-variant">
+                        <td className="p-[0.75rem_0.75rem] text-body-sm text-on-surface-variant">
                           {venta.vendedorNombre || '—'}
                         </td>
                       )}
-                      <td className="p-[0.75rem_1rem]">
+                      <td className="p-[0.75rem_0.75rem]">
                         {canEditTipoPago && editingTipoPagoId === venta.id ? (
                           <select
                             value={venta.tipoPago}
@@ -774,11 +793,11 @@ export default function VentasListado({
                         )}
                       </td>
                       {showActividadCol && (
-                        <td className="p-[0.75rem_1rem] text-body-sm text-on-surface-variant capitalize">
+                        <td className="p-[0.75rem_0.75rem] text-body-sm text-on-surface-variant capitalize">
                           {venta.actividad || '—'}
                         </td>
                       )}
-                      <td className="p-[0.75rem_1rem]">
+                      <td className="p-[0.75rem_0.75rem]">
                         <div className="flex justify-center gap-[3px]">
                           {Array.from({ length: venta.bono?.cantidadCuotas ?? MAX_CUOTAS_FALLBACK }, (_, i) => {
                             const idx = i + 1;
@@ -805,7 +824,7 @@ export default function VentasListado({
                           })}
                         </div>
                       </td>
-                      <td className="p-[0.75rem_1rem] text-center">
+                      <td className="p-[0.75rem_0.75rem] text-center">
                         {isCuotas ? (
                           <span className="relative group inline-flex items-center justify-center cursor-default">
                             <span
@@ -840,11 +859,25 @@ export default function VentasListado({
                         )}
                       </td>
                       {showSuperadminClubCol && (
-                        <td className="p-[0.75rem_1rem] text-body-sm text-on-surface-variant">
+                        <td className="p-[0.75rem_0.75rem] text-body-sm text-on-surface-variant">
                           {getClubNombre(venta.clubId)}
                         </td>
                       )}
-                      <td className="p-[0.75rem_1rem] text-center">
+                      {showPresencialCol && (
+                        <td className="p-[0.75rem_0.75rem] text-center">
+                          <input
+                            type="checkbox"
+                            checked={!!venta.presencial}
+                            onChange={() => handleTogglePresencial(venta)}
+                            onClick={(e) => e.stopPropagation()}
+                            disabled={isUpdating || !canToggle}
+                            title="Cartón entregado para el bingo presencial"
+                            aria-label={`Cartón presencial de ${venta.compradorNombre}`}
+                            className={`w-4 h-4 accent-primary align-middle disabled:opacity-50 ${canToggle ? 'cursor-pointer' : 'cursor-default'}`}
+                          />
+                        </td>
+                      )}
+                      <td className="p-[0.75rem_0.75rem] text-center">
                         {isCuotas && (
                           <button
                             onClick={(e) => {
@@ -1113,6 +1146,28 @@ export default function VentasListado({
                     </div>
                   )}
                 </div>
+
+                {showPresencialCol && (
+                  <div className="pr-10 mt-3 pt-3 border-t border-outline-variant/30">
+                    <label
+                      onClick={(e) => e.stopPropagation()}
+                      className={`flex items-center justify-between gap-3 py-1.5 select-none ${canToggle ? 'cursor-pointer' : 'cursor-default'}`}
+                    >
+                      <span className="font-label-data text-label-data text-on-surface-variant">Presencial:</span>
+                      <span className="flex items-center gap-2">
+                        <span className="font-body-base text-body-sm font-bold text-on-surface">Cartón entregado</span>
+                        <input
+                          type="checkbox"
+                          checked={!!venta.presencial}
+                          onChange={() => handleTogglePresencial(venta)}
+                          disabled={isUpdating || !canToggle}
+                          aria-label={`Cartón presencial de ${venta.compradorNombre}`}
+                          className="w-6 h-6 accent-primary cursor-pointer disabled:opacity-50"
+                        />
+                      </span>
+                    </label>
+                  </div>
+                )}
               </div>
 
               {isExpanded && venta.cuotas && venta.cuotas.length > 0 && (

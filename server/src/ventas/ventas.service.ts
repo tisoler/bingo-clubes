@@ -199,6 +199,18 @@ export class VentasService {
     return this.ventaRepository.save(venta);
   }
 
+  async cambiarPresencial(id: number): Promise<Venta> {
+    const venta = await this.ventaRepository.findOne({
+      where: { id },
+      relations: ['cuotas', 'bono', 'club'],
+    });
+    if (!venta) {
+      throw new BadRequestException('Venta no encontrada');
+    }
+    venta.presencial = !venta.presencial;
+    return this.ventaRepository.save(venta);
+  }
+
   async getDisponibles(bonoId: number, clubId: number): Promise<number[]> {
     const bonoClub = await this.bonoClubRepository.findOneBy({ bonoId, clubId });
     if (!bonoClub) {

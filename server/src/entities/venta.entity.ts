@@ -17,6 +17,7 @@ export class Venta extends BaseEntity {
   @Column({ name: 'tipo_pago', default: 'contado' }) tipoPago: string;
   @Column({ name: 'cantidad_cuotas', default: 1 }) cantidadCuotas: number;
   @Column({ name: 'pago_verificado', default: false }) pagoVerificado: boolean;
+  @Column({ name: 'presencial', default: false }) presencial: boolean;
   @ManyToOne(() => Bono, b => b.ventas)
   @JoinColumn({ name: 'bono_id' })
   bono: Bono;

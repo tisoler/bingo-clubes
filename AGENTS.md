@@ -9,7 +9,7 @@ No es un monorepo: no hay `package.json` en la raíz. Hay dos apps independiente
 - `server/` — API NestJS 11 + TypeORM + PostgreSQL + Firebase Admin. Entry: `src/main.ts`. Todos los endpoints van bajo el prefijo global `/api`, y Swagger se sirve en `/docs` (ver `server/src/main.ts`).
 - `ui/` — React 19 + Vite + Tailwind 4 + Firebase Auth. Entry: `src/main.tsx`.
 
-Gestor de paquetes obligatorio: **pnpm** (nunca npm/yarn). Ejecutar siempre dentro de `server/` o `ui/`.
+Gestor de paquetes obligatorio: **pnpm** (nunca npm/yarn). Ejecutar siempre dentro de `server/` o `ui/`. La versión está fijada con `packageManager` (pnpm 11.24.0) en ambos `package.json`, y los build scripts de dependencias se autorizan en el `pnpm-workspace.yaml` de cada app vía `allowBuilds` (pnpm 11 falla con `ERR_PNPM_IGNORED_BUILDS` si un paquete con postinstall no tiene decisión).
 
 ## Comandos
 

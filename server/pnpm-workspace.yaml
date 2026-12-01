@@ -1,0 +1,5 @@
+allowBuilds:
+  '@firebase/util': true
+  '@nestjs/core': true
+  '@scarf/scarf': false
+  protobufjs: true
